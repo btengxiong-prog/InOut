@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ລະບົບຄວບຄຸມເອກະສານ</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #174ea6;
+      --blue: #2563eb;
+      --green: #16803c;
+      --red: #b42318;
+      --bg: #f3f6fb;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --line: #dbe3ef;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans Lao", "Phetsarath OT", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(120deg, #123b78, #2563eb);
+      color: white;
+      padding: 22px 18px;
+      box-shadow: 0 4px 12px #0f172a24;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 1400px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat,
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 3px 12px #0f172a08;
+    }
+
+    .stat small {
+      color: var(--muted);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      margin-top: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    button,
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font: inherit;
+      background: #e8eef8;
+      color: #1e3a5f;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    button.green {
+      background: var(--green);
+      color: white;
+    }
+
+    button.red {
+      background: var(--red);
+      color: white;
+    }
+
+    button.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .formgrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+      background: white;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 230px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef3fb;
+      white-space: nowrap;
+    }
+
+    .tablewrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 20px;
+      background: #e8f1ff;
+      color: #1d4ed8;
+      font-size: 12px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .smallbtn {
+      padding: 6px 9px;
+      font-size: 12px;
+      margin: 2px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 800px) {
+      .formgrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .formgrid {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 20px;
+      }
+
+      main {
+        padding: 10px;
+      }
+    }
+
+    .toolbar select {
+      width: auto;
+      min-width: 150px;
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 10px;
+      background: #eef4ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #1e3a8a;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow: auto;
+      text-align: center;
+      background: #f1f5f9;
+      flex: 1;
+    }
+
+    .modal-body iframe {
+      width: 100%;
+      height: 70vh;
+      border: 0;
+      background: white;
+    }
+
+    .modal-body img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 8px;
+    }
+
+    /* ຮູບແບບໃບຕິດຕາມເອກະສານສຳລັບພິມ */
+    .slip-sheet {
+      background: white;
+      padding: 20px 28px;
+      color: #000;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .slip-nat {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .slip-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin: 12px 0 16px;
+      text-decoration: underline;
+    }
+
+    .slip-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+
+    .slip-table th,
+    .slip-table td {
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .slip-table th {
+      background: #f1f5f9;
+      width: 28%;
+    }
+
+    @media print {
+      header,
+      .tabs,
+      .toolbar,
+      .actions,
+      .editactions,
+      .modal,
+      footer {
+        display: none !important;
+      }
+
+      body {
+        background: white;
+      }
+
+      .panel,
+      .stat {
+        box-shadow: none;
+        border: 0;
+        padding: 0;
+      }
+
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      .tablewrap {
+        overflow: visible;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      /* ກໍລະນີກົດພິມໃບຕິດຕາມສະເພາະລາຍການ */
+      body.printing-slip .stats,
+      body.printing-slip #pendingAlert,
+      body.printing-slip #formPanel,
+      body.printing-slip #backupPanel,
+      body.printing-slip #reportPanel,
+      body.printing-slip #settingsPanel,
+      body.printing-slip #listPanel {
+        display: none !important;
+      }
+
+      body.printing-slip #slipPrintArea {
+        display: block !important;
+      }
+    }
+
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (max-width: 900px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .cloud-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .alert-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .ai-btn {
+      background: linear-gradient(120deg, #4f46e5, #2563eb);
+      color: white;
+      font-weight: 600;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .report-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .report-card small {
+      color: var(--muted);
+    }
+
+    .report-card strong {
+      display: block;
+      font-size: 22px;
+      margin-top: 4px;
+    }
+
+    /* ປ໋ອບອັບແຈ້ງເຕືອນອັດຕະໂນມັດ (Toast) */
+    .toast-wrap {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100% - 36px);
+    }
+
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: white;
+      color: var(--ink);
+      padding: 13px 16px;
+      border-radius: 12px;
+      border-left: 5px solid var(--primary);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      font-size: 14px;
+      line-height: 1.45;
+      cursor: pointer;
+      animation: toastSlideIn 0.25s ease-out;
+    }
+
+    .toast.success { border-left-color: #16a34a; }
+    .toast.error   { border-left-color: #dc2626; }
+    .toast.warning { border-left-color: #f59e0b; }
+
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ປ໋ອບອັບຢືນຢັນຂອງລະບົບ (Confirm Modal) */
+    .sys-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .sys-box {
+      background: white;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      animation: popScale 0.2s ease-out;
+    }
+
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .sys-icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+
+    .sys-box h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .sys-box p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .sys-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .sys-actions button {
+      flex: 1;
+      padding: 10px 14px;
+      font-weight: 600;
+    }
+
+    .action-drop-btn {
+      background: #eef4ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .action-drop-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .action-menu {
+      position: fixed;
+      z-index: 5000;
+      min-width: 175px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .action-menu button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--ink);
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-menu button:hover {
+      background: #f1f5f9;
+    }
+
+    .action-menu button.danger {
+      color: var(--red);
+    }
+
+    .action-menu button.danger:hover {
+      background: #fef2f2;
+    }
+
+    .status-select {
+      width: auto;
+      min-width: 145px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .status-select.st-wait {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .status-select.st-doing {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+
+    .status-select.st-done {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .status-select.st-forward {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    @media print {
+      .toast-wrap,
+      .sys-modal,
+      .action-menu {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ລະບົບຄວບຄຸມເອກະສານຂາເຂົ້າ - ຂາອອກ</h1>
+    <p>ທະບຽນ • ຄົ້ນຫາ • ຕິດຕາມ • ລາຍງານ</p>
+    <span id="cloudStatusBadge" class="cloud-badge hidden">💾 ໂໝດ LocalStorage (ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ Cloud)</span>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="stat">
+        <small>ເອກະສານຂາເຂົ້າທັງໝົດ</small>
+        <strong id="inCount">0</strong>
+      </div>
+      <div class="stat">
+        <small>ເອກະສານຂາອອກທັງໝົດ</small>
+        <strong id="outCount">0</strong>
+      </div>
+      <div class="stat" style="cursor:pointer; border-color:#fcd34d;" onclick="filterPendingDocs()">
+        <small>⏳ ຄ້າງດຳເນີນການ (ກົດເພື່ອເບິ່ງ)</small>
+        <strong id="pendingCount" style="color:#b45309;">0</strong>
+      </div>
+      <div class="stat">
+        <small>ລວມເອກະສານທັງໝົດ</small>
+        <strong id="allCount">0</strong>
+      </div>
+    </section>
+
+    <div id="pendingAlert" class="alert-banner hidden">
+      <div id="pendingAlertText"></div>
+      <button class="smallbtn" style="background:#f59e0b; color:white;" onclick="filterPendingDocs()">
+        🔍 ກວດສອບລາຍການຄ້າງ
+      </button>
+    </div>
+
+    <div class="tabs">
+      <button class="active" id="tabIn" onclick="showTab('in')">
+        📥 ຂາເຂົ້າ
+      </button>
+      <button id="tabOut" onclick="showTab('out')">
+        📤 ຂາອອກ
+      </button>
+      <button id="tabList" onclick="showTab('list')">
+        📋 ທະບຽນລວມ
+      </button>
+      <button id="tabReport" onclick="showTab('report')">
+        📊 ສະຫຼຸບລາຍງານ
+      </button>
+      <button id="tabBackup" onclick="showTab('backup')">
+        💾 ສຳຮອງຂໍ້ມູນ
+      </button>
+      <button id="tabSettings" onclick="showTab('settings')">
+        ⚙️ ຕັ້ງຄ່າ Cloud & AI
+      </button>
+    </div>
+
+    <section class="panel" id="formPanel">
+      <h2 id="formTitle">ທະບຽນເອກະສານຂາເຂົ້າ</h2>
+      <form id="docForm">
+        <input type="hidden" id="editId">
+        <input type="hidden" id="docType" value="in">
+
+        <div class="formgrid">
+          <div>
+            <label id="regNoLabel">ເລກທີທະບຽນ (ອັດຕະໂນມັດ)</label>
+            <input id="regNo" readonly style="font-weight:bold; color:var(--primary); background:#f8fafc;">
+          </div>
+
+          <div id="letterNoWrap">
+            <label>ເລກທີໜັງສືຕົ້ນສະບັບ *</label>
+            <input id="letterNo" required placeholder="ເຊັ່ນ: 123/ສສກ">
+          </div>
+
+          <div>
+            <label>ວັນທີໜັງສື *</label>
+            <input type="date" id="letterDate" required>
+          </div>
+
+          <div>
+            <label id="dateReceivedLabel">ວັນທີຮັບໜັງສື *</label>
+            <input type="date" id="actionDate" required onchange="refreshNo()">
+          </div>
+
+          <div>
+            <label id="partyLabel">ພາກສ່ວນທີ່ສົ່ງມາ *</label>
+            <input id="party" required placeholder="ຊື່ອົງການ / ພາກສ່ວນ">
+          </div>
+
+          <div>
+            <label>ຫົວຂໍ້ໜັງສື *</label>
+            <input id="subject" required placeholder="ຫົວຂໍ້ເອກະສານ">
+          </div>
+
+          <div id="orgTypeWrap" class="hidden">
+            <label>ປະເພດອົງການຂອງທ່ານ</label>
+            <select id="orgType" onchange="updateOrgField()">
+              <option value="province">
+                ພະແນກສຶກສາທິການ ແລະ ກິລາແຂວງ
+              </option>
+              <option value="district">
+                ຫ້ອງການສຶກສາທິການ ແລະ ກິລາເມືອງ
+              </option>
+            </select>
+          </div>
+
+          <div id="districtSelectWrap" class="hidden">
+            <label>ເລືອກເມືອງ *</label>
+            <select id="districtCode" onchange="refreshNo()"></select>
+          </div>
+
+          <div id="divisionWrap" class="hidden">
+            <label id="divisionLabel">ຂະແໜງ *</label>
+            <select id="division"></select>
+          </div>
+
+          <div>
+            <label>ຜູ້ຮັບຜິດຊອບ</label>
+            <input id="owner" placeholder="ຊື່ຜູ້ຮັບຜິດຊອບ">
+          </div>
+
+          <div>
+            <label>ສະຖານະ</label>
+            <select id="status">
+              <option>ລໍຖ້າດຳເນີນການ</option>
+              <option>ກຳລັງດຳເນີນການ</option>
+              <option>ສຳເລັດແລ້ວ</option>
+              <option>ສົ່ງຕໍ່ພາກສ່ວນອື່ນ</option>
+            </select>
+          </div>
+
+          <div>
+            <label>ວິທີສົ່ງ / ຮັບ</label>
+            <select id="method">
+              <option>ເອກະສານຕົ້ນສະບັບ</option>
+              <option>ອີເມວ</option>
+              <option>ລະບົບອອນລາຍ</option>
+              <option>ໄປສະນີ</option>
+              <option>ອື່ນໆ</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label>ແນບໄຟລ໌ເອກະສານ (PDF ຫຼື ຮູບພາບ — Cloud ໄດ້ເຖິງ 15MB / Offline 2.5MB)</label>
+            <input
+              type="file"
+              id="docFile"
+              accept=".pdf,image/*"
+              onchange="handleFileSelect(event)"
+            >
+            <div id="filePreviewInfo"></div>
+          </div>
+
+          <div class="full">
+            <label>ໝາຍເຫດ</label>
+            <textarea id="note" placeholder="ຂໍ້ມູນເພີ່ມເຕີມ..."></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit">💾 ບັນທຶກເອກະສານ</button>
+          <button type="button" onclick="resetForm()">ລ້າງຟອມ</button>
+        </div>
+
+        <p class="note">
+          ເລກທີຂາເຂົ້າ (001/ປີ) ແລະ ຂາອອກ (001/ສກຂ.ຊຍ ຫຼື 001/ສກມ.ຊຍ) ນັບແຍກກັນ ແລະ ຈະເລີ່ມຈາກ 001 ໃໝ່ໃນແຕ່ລະປີ.
+        </p>
+      </form>
+    </section>
+
+    <section class="panel hidden" id="backupPanel">
+      <h2>ສຳຮອງ ແລະ ກູ້ຄືນຂໍ້ມູນ</h2>
+      <p>
+        ຂໍ້ມູນຖືກເກັບໄວ້ໃນ Browser ຂອງຄອມພິວເຕີນີ້.
+        ຄວນສຳຮອງເປັນໄຟລ໌ JSON ເປັນປະຈຳ.
+      </p>
+
+      <div class="actions">
+        <button class="green" onclick="exportBackup()">
+          ⬇ ດາວໂຫຼດສຳຮອງ JSON
+        </button>
+        <button onclick="document.getElementById('restoreFile').click()">
+          ⬆ ກູ້ຄືນຈາກ JSON
+        </button>
+        <input
+          type="file"
+          id="restoreFile"
+          accept=".json,application/json"
+          class="hidden"
+          onchange="restoreBackup(event)"
+        >
+        <button class="red" onclick="clearAll()">
+          ລົບຂໍ້ມູນທັງໝົດ
+        </button>
+      </div>
+
+      <p class="note">
+        ການກູ້ຄືນຈະແທນຂໍ້ມູນປັດຈຸບັນ. ກະລຸນາສຳຮອງຂໍ້ມູນກ່ອນ.
+      </p>
+    </section>
+
+    <section class="panel hidden" id="reportPanel">
+      <h2>📊 ສະຫຼຸບລາຍງານເອກະສານປະຈຳເດືອນ / ປີ</h2>
+      <div class="toolbar">
+        <select id="reportYear" onchange="renderReport()"></select>
+        <select id="reportMonth" onchange="renderReport()">
+          <option value="">ທັງໝົດ 12 ເດືອນ (ປະຈຳປີ)</option>
+          <option value="01">ເດືອນ 1 (ມັງກອນ)</option>
+          <option value="02">ເດືອນ 2 (ກຸມພາ)</option>
+          <option value="03">ເດືອນ 3 (ມີນາ)</option>
+          <option value="04">ເດືອນ 4 (ເມສາ)</option>
+          <option value="05">ເດືອນ 5 (ພຶດສະພາ)</option>
+          <option value="06">ເດືອນ 6 (ມິຖຸນາ)</option>
+          <option value="07">ເດືອນ 7 (ກໍລະກົດ)</option>
+          <option value="08">ເດືອນ 8 (ສິງຫາ)</option>
+          <option value="09">ເດືອນ 9 (ກັນຍາ)</option>
+          <option value="10">ເດືອນ 10 (ຕຸລາ)</option>
+          <option value="11">ເດືອນ 11 (ພະຈິກ)</option>
+          <option value="12">ເດືອນ 12 (ທັນວາ)</option>
+        </select>
+        <button class="primary" onclick="window.print()">🖨 ພິມບົດສະຫຼຸບລາຍງານ</button>
+      </div>
+      <div id="reportContent"></div>
+    </section>
+
+    <section class="panel hidden" id="settingsPanel">
+      <h2>⚙️ ຕັ້ງຄ່າການເຊື່ອມຕໍ່ Supabase Cloud ແລະ Gemini AI</h2>
+      <div class="formgrid">
+        <div class="full">
+          <label>Supabase Project URL</label>
+          <input id="cfgSupabaseUrl" placeholder="https://xxxxxxxxxxxx.supabase.co">
+        </div>
+        <div class="full">
+          <label>Supabase Anon Public Key</label>
+          <input id="cfgSupabaseKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+        </div>
+        <div class="full">
+          <label>Google Gemini API Key (ສຳລັບ AI ອ່ານເອກະສານ PDF / ຮູບພາບ)</label>
+          <input id="cfgGeminiKey" type="password" placeholder="AIzaSy...">
+        </div>
+        <div class="full">
+          <label>Groq API Key — ຕົວສຳຮອງອັດຕະໂນມັດ (ໃຊ້ llama-3.3-70b-versatile ເມື່ອ Gemini ຄົນໃຊ້ຫຼາຍ)</label>
+          <input id="cfgGroqKey" type="password" placeholder="gsk_... (ບໍ່ບັງຄັບ — ໃສ່ໄວ້ເພື່ອສຳຮອງອັດຕະໂນມັດ)">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="saveAppSettings()">💾 ບັນທຶກການຕັ້ງຄ່າ & ເຊື່ອມຕໍ່</button>
+        <button class="green" onclick="syncFromSupabase(true)">🔄 ດຶງຂໍ້ມູນຈາກ Cloud ດຽວນີ້</button>
+      </div>
+      <p class="note">
+        ຄ່າທີ່ບັນທຶກຈະຖືກເກັບໄວ້ໃນ Browser ຂອງເຄື່ອງນີ້ຢ່າງປອດໄພ. ຖ້າບໍ່ໃສ່ Supabase, ລະບົບຈະເຮັດວຽກໃນ LocalStorage ຕາມປົກກະຕິ.
+      </p>
+    </section>
+
+    <section class="panel" id="listPanel">
+      <h2 id="listTitle">ລາຍການເອກະສານຂາເຂົ້າ</h2>
+
+      <div class="toolbar">
+        <input
+          id="search"
+          placeholder="🔎 ຄົ້ນຫາເລກທີ, ຫົວຂໍ້, ພາກສ່ວນ..."
+          oninput="render()"
+        >
+        <select id="filterYear" onchange="render()">
+          <option value="">ທຸກໆປີ</option>
+        </select>
+        <select id="filterStatus" onchange="render()">
+          <option value="">ທຸກສະຖານະ</option>
+          <option value="ລໍຖ້າດຳເນີນການ">ລໍຖ້າດຳເນີນການ</option>
+          <option value="ກຳລັງດຳເນີນການ">ກຳລັງດຳເນີນການ</option>
+          <option value="ສຳເລັດແລ້ວ">ສຳເລັດແລ້ວ</option>
+          <option value="ສົ່ງຕໍ່ພາກສ່ວນອື່ນ">ສົ່ງຕໍ່ພາກສ່ວນອື່ນ</option>
+        </select>
+        <button onclick="exportCSV()">Excel / CSV</button>
+        <button onclick="window.print()">🖨 ພິມລາຍການ</button>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="colFirstHeader">ເລກທີ</th>
+              <th id="colActionDateHeader">ວັນທີຮັບ</th>
+              <th>ເລກທີໜັງສື</th>
+              <th id="colLetterDateHeader">ວັນທີຂອງເອກະສານ</th>
+              <th>ພາກສ່ວນ</th>
+              <th>ຂະແໜງ / ໜ່ວຍງານ</th>
+              <th>ຫົວຂໍ້</th>
+              <th>ໄຟລ໌ແນບ</th>
+              <th>ສະຖານະ</th>
+              <th class="editactions">ຈັດການ</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <p class="note" id="resultCount"></p>
+    </section>
+  </main>
+
+  <div id="slipPrintArea" class="hidden"></div>
+
+  <div id="fileModal" class="modal hidden" onclick="if(event.target===this) closeFileModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modalFileTitle">ເບິ່ງໄຟລ໌ແນບ</strong>
+        <div style="display:flex; gap:8px;">
+          <a id="modalDownloadBtn" class="btn primary" download>⬇ ດາວໂຫຼດ</a>
+          <button class="red" onclick="closeFileModal()">✕ ປິດ</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalFileBody"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-wrap"></div>
+
+  <div id="sysConfirmModal" class="sys-modal hidden">
+    <div class="sys-box">
+      <div id="sysConfirmIcon" class="sys-icon">❓</div>
+      <h3 id="sysConfirmTitle">ຢືນຢັນການດຳເນີນການ</h3>
+      <p id="sysConfirmMsg"></p>
+      <div class="sys-actions">
+        <button type="button" id="sysCancelBtn">ຍົກເລີກ</button>
+        <button type="button" id="sysOkBtn" class="primary">ຢືນຢັນ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rowActionMenu" class="action-menu hidden"></div>
+
+  <footer>
+    ລະບົບທະບຽນເອກະສານ • ຂໍ້ມູນເກັບໃນ Browser ຂອງທ່ານ
+  </footer>
+
+  <script>
+    const KEY = 'lao_document_registry_v1';
+    const SETTINGS_KEY = 'lao_document_settings_v1';
+    let docs = loadDocs();
+    let current = 'in';
+    let currentAttachment = null;
+    let supabaseClient = null;
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const icons = {
+        success: '✅',
+        error: '❌',
+        warning: '⚠️',
+        info: 'ℹ️'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <span style="font-size:18px;">${icons[type] || 'ℹ️'}</span>
+        <div style="flex:1;">${esc(message)}</div>
+      `;
+      toast.onclick = () => toast.remove();
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function askConfirm(title, message, isDanger = false) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('sysConfirmModal');
+        const iconEl = document.getElementById('sysConfirmIcon');
+        const titleEl = document.getElementById('sysConfirmTitle');
+        const msgEl = document.getElementById('sysConfirmMsg');
+        const okBtn = document.getElementById('sysOkBtn');
+        const cancelBtn = document.getElementById('sysCancelBtn');
+
+        iconEl.textContent = isDanger ? '🗑️' : '❓';
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.className = isDanger ? 'red' : 'primary';
+        okBtn.textContent = isDanger ? 'ລົບຂໍ້ມູນ' : 'ຢືນຢັນ';
+
+        modal.classList.remove('hidden');
+
+        const finish = result => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => finish(true);
+        cancelBtn.onclick = () => finish(false);
+        modal.onclick = e => {
+          if (e.target === modal) finish(false);
+        };
+      });
+    }
+
+    function getSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function initSupabase() {
+      const cfg = getSettings();
+      const badge = document.getElementById('cloudStatusBadge');
+      if (cfg.supabaseUrl && cfg.supabaseKey && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+          if (badge) {
+            badge.textContent = '☁️ Cloud: ເຊື່ອມຕໍ່ Supabase ແລ້ວ';
+            badge.style.background = '#16a34a';
+          }
+          return true;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      supabaseClient = null;
+      if (badge) {
+        badge.textContent = '💾 ໂໝດ LocalStorage (ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ Cloud)';
+        badge.style.background = 'rgba(255,255,255,0.18)';
+      }
+      return false;
+    }
+
+    function loadSettingsToForm() {
+      const cfg = getSettings();
+      if (document.getElementById('cfgSupabaseUrl')) {
+        document.getElementById('cfgSupabaseUrl').value = cfg.supabaseUrl || '';
+        document.getElementById('cfgSupabaseKey').value = cfg.supabaseKey || '';
+        document.getElementById('cfgGeminiKey').value = cfg.geminiKey || '';
+        document.getElementById('cfgGroqKey').value = cfg.groqKey || '';
+      }
+    }
+
+    async function saveAppSettings() {
+      const cfg = {
+        supabaseUrl: val('cfgSupabaseUrl'),
+        supabaseKey: val('cfgSupabaseKey'),
+        geminiKey: val('cfgGeminiKey'),
+        groqKey: val('cfgGroqKey')
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg));
+      const connected = initSupabase();
+      if (connected) {
+        await syncFromSupabase(true);
+      } else {
+        showToast('ບັນທຶກການຕັ້ງຄ່າສຳເລັດ!', 'success');
+      }
+    }
+
+    async function syncFromSupabase(showMsg = false) {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from('documents')
+        .select('*')
+        .order('year', { ascending: false })
+        .order('seq', { ascending: false });
+
+      if (error) {
+        if (showMsg) showToast('ເຊື່ອມຕໍ່ Supabase ບໍ່ສຳເລັດ: ' + error.message, 'error');
+        return;
+      }
+
+      if (Array.isArray(data)) {
+        docs = data.map(row => ({
+          id: row.id,
+          type: row.type,
+          year: row.year,
+          seq: row.seq,
+          regNo: row.reg_no,
+          letterNo: row.letter_no,
+          letterDate: row.letter_date,
+          actionDate: row.action_date,
+          party: row.party,
+          subject: row.subject,
+          orgType: row.org_type || '',
+          division: row.division || '',
+          owner: row.owner || '',
+          status: row.status || 'ລໍຖ້າດຳເນີນການ',
+          method: row.method || '',
+          note: row.note || '',
+          fileName: row.file_name || '',
+          fileType: row.file_type || '',
+          fileData: row.file_url || '',
+          updatedAt: row.updated_at || ''
+        }));
+        saveDocs();
+        render();
+        refreshNo();
+        if (showMsg) showToast('ຊິ້ງຂໍ້ມູນຈາກ Supabase ສຳເລັດ (' + docs.length + ' ລາຍການ)', 'success');
+      }
+    }
+
+    const DIVISIONS_MAP = {
+      province: [
+        'ຂະແໜງ ກວດກາ, ປະເມີນຜົນ ແລະ ປະກັນຄຸນນະພາບ',
+        'ຂະແໜງ ບໍລິຫານ ແລະ ການເງິນ',
+        'ຂະແໜງ ຈັດຕັ້ງ ແລະ ພະນັກງານ',
+        'ຂະແໜງ ການສຶກສາກ່ອນໄວຮຽນ',
+        'ຂະແໜງ ການສຶກສານອກໂຮງຮຽນ ແລະ ຝຶກອົບຮົມວິຊາຊີບຂັ້ນພື້ນຖານ',
+        'ຂະແໜງ ພັດທະນາຄູ',
+        'ຂະແໜງ ສະຖິຕິ, ແຜນການ ແລະ ຮ່ວມມືກັບຕ່າງປະເທດ',
+        'ຂະແໜງ ສາມັນສຶກສາ',
+        'ຂະແໜງ ວິທະຍາສາດ, ອາຊີວະສຶກສາ ແລະ ການສຶກສາຊັ້ນສູງ',
+        'ຂະແໜງ ກິລາ-ກາຍະກຳ ແລະ ສິລະປະສຶກສາ',
+        'ສູນໄອຊີທີ ແຂວງໄຊຍະບູລີ',
+        'ສູນພັດທະນາເດັກ',
+        'ສູນພັດທະນາຄູ',
+        'ສູນສຶກສານິເທດ ແຂວງໄຊຍະບູລີ',
+        'ສູນການສຶກສານອກໂຮງຮຽນ',
+        'ຫ້ອງການກຳມາທິການສຶກສາສົງແຂວງ'
+      ],
+      district: [
+        'ໜ່ວຍງານ ບໍລິຫານ, ສະຖິຕິ ແລະ ແຜນການ',
+        'ໜ່ວຍງານ ຈັດຕັ້ງ ແລະ ພະນັກງານ',
+        'ໜ່ວຍງານ ການສຶກສາກ່ອນໄວຮຽນ, ສາມັນສຶກສາ ແລະ ວິທະຍາສາດ',
+        'ໜ່ວຍງານ ການສຶກສານອກໂຮງຮຽນ ແລະ ຝຶກອົບຮົມວິຊາຊີບຂັ້ນພື້ນຖານ',
+        'ໜ່ວຍງານ ພັດທະນາຄູ',
+        'ໜ່ວຍງານ ກິລາ-ກາຍະກຳ ແລະ ສິລະປະສຶກສາ',
+        'ໜ່ວຍງານ ກວດກາ, ປະເມີນຜົນ ແລະ ປະກັນຄຸນນະພາບ',
+        'ໜ່ວຍງານ ການສຶກສາພາກບັງຄັບ',
+        'ຫ້ອງການກຳມາທິການສຶກສາສົງເມືອງ',
+        'ສຶກສານິເທດ'
+      ]
+    };
+
+    function loadDocs() {
+      try {
+        const raw = localStorage.getItem(KEY) || '[]';
+        return JSON.parse(raw);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDocs() {
+      localStorage.setItem(KEY, JSON.stringify(docs));
+      updateStats();
+    }
+
+    function yearNow() {
+      return new Date().getFullYear();
+    }
+
+    function pad(n) {
+      return String(n).padStart(3, '0');
+    }
+
+    const DISTRICTS_LIST = [
+      { code: 'ສກມ.ຊຍ', name: 'ເມືອງ ໄຊຍະບູລີ' },
+      { code: 'ສກມ.ມຄ', name: 'ເມືອງ ຄອບ' },
+      { code: 'ສກມ.ຫສ', name: 'ເມືອງ ຫົງສາ' },
+      { code: 'ສກມ.ມງ', name: 'ເມືອງ ເງິນ' },
+      { code: 'ສກມ.ຊຮ', name: 'ເມືອງ ຊຽງຮ່ອນ' },
+      { code: 'ສກມ.ມພ', name: 'ເມືອງ ພຽງ' },
+      { code: 'ສກມ.ປລ', name: 'ເມືອງ ປາກລາຍ' },
+      { code: 'ສກມ.ກທ', name: 'ເມືອງ ແກ່ນທ້າວ' },
+      { code: 'ສກມ.ບຕ', name: 'ເມືອງ ບໍ່ແຕນ' },
+      { code: 'ສກມ.ທຊ', name: 'ເມືອງ ທົ່ງມີໄຊ' },
+      { code: 'ສກມ.ຊຖ', name: 'ເມືອງ ໄຊສະຖານ' }
+    ];
+
+    function getActiveOrgSuffix(orgType = 'province', districtCode = 'ສກມ.ຊຍ') {
+      if (orgType === 'district') {
+        return districtCode || 'ສກມ.ຊຍ';
+      }
+      return 'ສກຂ.ຊຍ';
+    }
+
+    function getNextSeq(type, year = yearNow(), orgType = 'province', districtCode = 'ສກມ.ຊຍ') {
+      const targetSuffix = type === 'out' ? getActiveOrgSuffix(orgType, districtCode) : '';
+      const nums = docs
+        .filter(d => {
+          if (d.type !== type || Number(d.year) !== Number(year)) return false;
+          if (type === 'out') {
+            const docSuffix = getActiveOrgSuffix(d.orgType || 'province', d.districtCode || 'ສກມ.ຊຍ');
+            return docSuffix === targetSuffix;
+          }
+          return true;
+        })
+        .map(d => Number(d.seq) || 0);
+      return Math.max(0, ...nums) + 1;
+    }
+
+    function formatRegNo(type, seq, year = yearNow(), orgType = 'province', districtCode = 'ສກມ.ຊຍ') {
+      const numStr = pad(seq);
+      if (type === 'out') {
+        const suffix = getActiveOrgSuffix(orgType, districtCode);
+        return numStr + '/' + suffix;
+      }
+      return numStr + '/' + year;
+    }
+
+    function nextNo(type, year = yearNow(), orgType = 'province', districtCode = 'ສກມ.ຊຍ') {
+      const seq = getNextSeq(type, year, orgType, districtCode);
+      return formatRegNo(type, seq, year, orgType, districtCode);
+    }
+
+    function getSelectedFormYear() {
+      const actionDate = document.getElementById('actionDate')?.value || '';
+      const parsedYear = Number(actionDate.split('-')[0]);
+      return parsedYear > 2000 ? parsedYear : yearNow();
+    }
+
+    function refreshNo() {
+      const type = current === 'out' ? 'out' : 'in';
+      const editId = document.getElementById('editId')?.value;
+      const orgType = document.getElementById('orgType')?.value || 'province';
+      const districtCode = document.getElementById('districtCode')?.value || 'ສກມ.ຊຍ';
+      const targetYear = getSelectedFormYear();
+
+      if (editId) {
+        const existing = docs.find(d => d.id === editId);
+        const sameOrg = (existing?.orgType || 'province') === orgType &&
+          (orgType !== 'district' || (existing?.districtCode || 'ສກມ.ຊຍ') === districtCode);
+        if (existing && Number(existing.year) === targetYear && sameOrg) {
+          document.getElementById('regNo').value = formatRegNo(
+            type,
+            existing.seq,
+            targetYear,
+            orgType,
+            districtCode
+          );
+          return;
+        }
+      }
+
+      document.getElementById('regNo').value = nextNo(type, targetYear, orgType, districtCode);
+    }
+
+    function showTab(type) {
+      const validTabs = ['in', 'out', 'list', 'report', 'backup', 'settings'];
+      current = validTabs.includes(type) ? type : 'in';
+
+      const tabIds = ['tabIn', 'tabOut', 'tabList', 'tabReport', 'tabBackup', 'tabSettings'];
+      tabIds.forEach(id => {
+        document.getElementById(id)?.classList.remove('active');
+      });
+
+      const activeTabMap = {
+        in: 'tabIn',
+        out: 'tabOut',
+        list: 'tabList',
+        report: 'tabReport',
+        backup: 'tabBackup',
+        settings: 'tabSettings'
+      };
+      document.getElementById(activeTabMap[current])?.classList.add('active');
+
+      const isFormTab = current === 'in' || current === 'out';
+      const isListTab = current === 'in' || current === 'out' || current === 'list';
+      const isOut = current === 'out';
+
+      document.getElementById('formPanel').classList.toggle('hidden', !isFormTab);
+      document.getElementById('backupPanel').classList.toggle('hidden', current !== 'backup');
+      document.getElementById('reportPanel').classList.toggle('hidden', current !== 'report');
+      document.getElementById('settingsPanel').classList.toggle('hidden', current !== 'settings');
+      document.getElementById('listPanel').classList.toggle('hidden', !isListTab);
+
+      if (current === 'report') {
+        populateReportYears();
+        renderReport();
+        return;
+      }
+      if (current === 'settings') {
+        loadSettingsToForm();
+        return;
+      }
+
+      document.getElementById('docType').value = isOut ? 'out' : 'in';
+      document.getElementById('formTitle').textContent = isOut
+        ? 'ທະບຽນເອກະສານຂາອອກ'
+        : 'ທະບຽນເອກະສານຂາເຂົ້າ';
+
+      document.getElementById('regNoLabel').textContent = isOut
+        ? 'ເລກທີໜັງສືຂາອອກ (ອັດຕະໂນມັດ)'
+        : 'ເລກທີທະບຽນ (ອັດຕະໂນມັດ)';
+
+      document.getElementById('letterNoWrap').classList.toggle('hidden', isOut);
+      document.getElementById('letterNo').required = !isOut;
+
+      const listTitles = {
+        out: 'ລາຍການເອກະສານຂາອອກ',
+        list: 'ທະບຽນເອກະສານທັງໝົດ',
+        in: 'ລາຍການເອກະສານຂາເຂົ້າ'
+      };
+      document.getElementById('listTitle').textContent = listTitles[current] || listTitles.in;
+
+      document.getElementById('dateReceivedLabel').textContent = isOut
+        ? 'ວັນທີສົ່ງໜັງສື *'
+        : 'ວັນທີຮັບໜັງສື *';
+      document.getElementById('partyLabel').textContent = isOut
+        ? 'ພາກສ່ວນຜູ້ຮັບ *'
+        : 'ພາກສ່ວນທີ່ສົ່ງມາ *';
+
+      document.getElementById('orgTypeWrap').classList.toggle('hidden', !isOut);
+      document.getElementById('districtSelectWrap').classList.toggle('hidden', !isOut);
+      document.getElementById('divisionWrap').classList.toggle('hidden', !isOut);
+
+      const filterSt = document.getElementById('filterStatus');
+      if (filterSt) filterSt.value = '';
+
+      resetForm();
+      render();
+    }
+
+    function updateOrgField() {
+      const isOut = current === 'out';
+      const orgType = document.getElementById('orgType').value;
+      const isProvince = orgType === 'province';
+
+      const districtWrap = document.getElementById('districtSelectWrap');
+      const districtSel = document.getElementById('districtCode');
+      if (districtWrap && districtSel) {
+        districtWrap.classList.toggle('hidden', !isOut || isProvince);
+        if (!districtSel.options.length) {
+          districtSel.innerHTML = DISTRICTS_LIST
+            .map(d => `<option value="${esc(d.code)}">${esc(d.name)} (${esc(d.code)})</option>`)
+            .join('');
+        }
+      }
+
+      document.getElementById('divisionLabel').textContent = isProvince
+        ? 'ຂະແໜງ *'
+        : 'ໜ່ວຍງານ *';
+
+      const list = DIVISIONS_MAP[orgType] || [];
+      const placeholder = isProvince ? '-- ເລືອກຂະແໜງ --' : '-- ເລືອກໜ່ວຍງານ --';
+      const optionsHtml = [`<option value="">${placeholder}</option>`]
+        .concat(list.map(item => `<option value="${esc(item)}">${esc(item)}</option>`))
+        .join('');
+
+      document.getElementById('division').innerHTML = optionsHtml;
+      refreshNo();
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const maxMB = supabaseClient ? 15 : 2.5;
+      if (file.size > maxMB * 1024 * 1024) {
+        showToast(`ຂະໜາດໄຟລ໌ໃຫຍ່ເກີນ ${maxMB}MB!`, 'warning');
+        e.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentAttachment = {
+          rawFile: file,
+          fileName: file.name,
+          fileType: file.type,
+          fileData: reader.result
+        };
+        renderFilePreviewInfo();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAttachment() {
+      currentAttachment = null;
+      const fileInput = document.getElementById('docFile');
+      if (fileInput) fileInput.value = '';
+      renderFilePreviewInfo();
+    }
+
+    function renderFilePreviewInfo() {
+      const box = document.getElementById('filePreviewInfo');
+      if (!box) return;
+
+      if (!currentAttachment || !currentAttachment.fileData) {
+        box.innerHTML = '';
+        return;
+      }
+
+      const canAI = currentAttachment.fileData.startsWith('data:');
+      const aiBtnHtml = canAI
+        ? `<button type="button" id="btnAiScan" class="smallbtn ai-btn" onclick="analyzeDocWithAI()">✨ ໃຫ້ລະບົບອ່ານເອກະສານ & ຕື່ມຟອມອັດຕະໂນມັດ</button>`
+        : '';
+
+      box.innerHTML = `
+        <div class="file-pill">
+          <span>📎 ${esc(currentAttachment.fileName)}</span>
+          ${aiBtnHtml}
+          <button type="button" class="smallbtn red" onclick="clearAttachment()">ລົບໄຟລ໌</button>
+        </div>
+      `;
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    async function callGeminiModel(modelName, apiKey, payload, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || `HTTP ${res.status}`);
+        }
+        return data;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // ສະກັດຂໍ້ຄວາມຈາກ PDF ຫຼື ແປງ PDF ສະແກນເປັນຮູບຫຼາຍໜ້າ (ສູງສຸດ 3 ໜ້າ) ເພື່ອໃຫ້ AI ອ່ານໄດ້ຄົບຖ້ວນ
+    async function preparePdfFastInput(base64Data) {
+      if (!window.pdfjsLib) return { text: '', images: [], totalPages: 0 };
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      const binary = atob(base64Data);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+      const pdf = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+      let fullText = '';
+      const textScanPages = Math.min(pdf.numPages, 4);
+
+      for (let p = 1; p <= textScanPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        fullText += `\n--- ໜ້າ ${p} ---\n` + content.items.map(it => it.str).join(' ');
+      }
+
+      const cleanText = fullText.replace(/\s+/g, ' ').trim();
+      if (cleanText.length >= 60) {
+        return { text: cleanText.slice(0, 8000), images: [], totalPages: pdf.numPages };
+      }
+
+      // ກໍລະນີເປັນ PDF ສະແກນ (ຮູບພາບ): ແປງສູງສຸດ 3 ໜ້າທຳອິດເປັນ JPEG ທີ່ຄົມຊັດ
+      const renderPages = Math.min(pdf.numPages, 3);
+      const images = [];
+
+      for (let p = 1; p <= renderPages; p++) {
+        const page = await pdf.getPage(p);
+        const rawViewport = page.getViewport({ scale: 1 });
+        // ໜ້າ 1 ໃຊ້ຄວາມລະອຽດສູງກວ່າ (1500px) ເພື່ອໃຫ້ອ່ານເລກທີໜັງສື ແລະ ວັນທີໄດ້ຊັດເຈນ
+        const targetWidth = p === 1 ? 1500 : 1150;
+        const scale = Math.min(2.2, targetWidth / rawViewport.width);
+        const viewport = page.getViewport({ scale });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const quality = p === 1 ? 0.85 : 0.72;
+        const jpegDataUrl = canvas.toDataURL('image/jpeg', quality);
+        images.push(jpegDataUrl.split(',')[1]);
+      }
+
+      return { text: '', images, totalPages: pdf.numPages };
+    }
+
+    // ຫຍໍ້ຂະໜາດຮູບພາບໃຫ້ຄົມຊັດພໍດີ (1500px) ກ່ອນສົ່ງໃຫ້ AI ອ່ານ
+    function compressImageForAI(dataUrl, maxWidth = 1500, quality = 0.84) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * ratio);
+          canvas.height = Math.round(img.height * ratio);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', quality);
+          resolve(compressed.split(',')[1]);
+        };
+        img.onerror = () => resolve(dataUrl.split(',')[1]);
+        img.src = dataUrl;
+      });
+    }
+
+    async function callGroqFallback(groqKey, promptText, docText) {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${groqKey}`
+        },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          temperature: 0.1,
+          max_tokens: 700,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: promptText },
+            { role: 'user', content: 'ເນື້ອໃນເອກະສານ:\n' + docText.slice(0, 8000) }
+          ]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || 'Groq API Error');
+      }
+      return data.choices?.[0]?.message?.content || '{}';
+    }
+
+    function normalizeLaoDigits(str) {
+      const laoDigits = ['໐', '໑', '໒', '໓', '໔', '໕', '໖', '໗', '໘', '໙'];
+      return String(str || '').replace(/[໐-໙]/g, ch => String(laoDigits.indexOf(ch)));
+    }
+
+    function applyParsedDocData(parsed) {
+      if (document.getElementById('docType').value === 'in' && parsed.letterNo) {
+        document.getElementById('letterNo').value = normalizeLaoDigits(parsed.letterNo).trim();
+      }
+      const cleanDate = normalizeLaoDigits(parsed.letterDate).trim();
+      if (cleanDate && /^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+        document.getElementById('letterDate').value = cleanDate;
+      }
+      if (parsed.party) document.getElementById('party').value = parsed.party.trim();
+      if (parsed.subject) document.getElementById('subject').value = parsed.subject.trim();
+      if (parsed.note) document.getElementById('note').value = parsed.note.trim();
+    }
+
+    async function analyzeDocWithAI() {
+      const cfg = getSettings();
+      if (!cfg.geminiKey && !cfg.groqKey) {
+        showToast('ກະລຸນາໃສ່ Gemini API Key ໃນແຖບ "⚙️ ຕັ້ງຄ່າ Cloud & AI" ກ່ອນ.', 'warning');
+        showTab('settings');
+        return;
+      }
+      if (!currentAttachment || !currentAttachment.fileData.startsWith('data:')) {
+        showToast('ກະລຸນາເລືອກໄຟລ໌ PDF ຫຼື ຮູບພາບໃໝ່ກ່ອນໃຫ້ AI ອ່ານ.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btnAiScan');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⚡ ກຳລັງກຽມ ແລະ ອ່ານເອກະສານ...';
+      }
+
+      try {
+        const base64Data = currentAttachment.fileData.split(',')[1];
+        const isPdf = (currentAttachment.fileName || '').toLowerCase().endsWith('.pdf');
+        const docDirection = document.getElementById('docType').value === 'out' ? 'ຂາອອກ' : 'ຂາເຂົ້າ';
+
+        const promptText = `ທ່ານຄືຜູ້ຊ່ຽວຊານສະກັດຂໍ້ມູນໜັງສືທາງການຂອງ ສປປ ລາວ. ໃຫ້ອ່ານເອກະສານ (${docDirection}) ຢ່າງລະອຽດ ແລະ ຕອບກັບເປັນ JSON ຢ່າງດຽວຕາມໂຄງສ້າງນີ້:
+{
+  "letterNo": "ເລກທີໜັງສືທາງການຢູ່ມຸມຂວາເທິງ (ເຊັ່ນ: 123/ສສກ ຫຼື 045/ສກຂ.ຊຍ ໃຫ້ແປງເລກລາວເປັນເລກອາຣັບ)",
+  "letterDate": "ວັນທີລົງໜັງສືໃນຮູບແບບ YYYY-MM-DD (ແປງເລກລາວເປັນເລກອາຣັບ, ຖ້າເປັນ ພ.ສ ໃຫ້ລົບ 543 ເປັນ ຄ.ສ, ຖ້າບໍ່ພົບໃຫ້ໃສ່ຄ່າວ່າງ)",
+  "party": "ຊື່ພາກສ່ວນ/ກົມ/ພະແນກ/ຫ້ອງການ ທີ່ອອກໜັງສື (ສຳລັບຂາເຂົ້າ) ຫຼື ບ່ອນເຖິງ/ຜູ້ຮັບ (ສຳລັບຂາອອກ)",
+  "subject": "ຫົວຂໍ້ ຫຼື ບັນຫາຫຼັງຄຳວ່າ 'ເລື່ອງ:' ໃຫ້ຄົບຖ້ວນ ແລະ ຖືກຕ້ອງຕາມຕົວສະກົດພາສາລາວ",
+  "note": "ສະຫຼຸບໃຈຄວາມສຳຄັນ, ຈຸດປະສົງ, ວັນເວລາ ຫຼື ສະຖານທີ່ (ຖ້າມີ) ໂດຍຫຍໍ້ 1-3 ປະໂຫຍກ"
+}`;
+
+        let extractedText = '';
+        let parts = [];
+        let pageInfoMsg = '';
+
+        if (isPdf) {
+          const pdfPrepared = await preparePdfFastInput(base64Data);
+          if (pdfPrepared.text) {
+            extractedText = pdfPrepared.text;
+            parts = [{ text: promptText + '\n\nເນື້ອໃນເອກະສານ:\n' + extractedText }];
+          } else if (pdfPrepared.images && pdfPrepared.images.length > 0) {
+            if (btn) {
+              btn.textContent = `⚡ AI ກຳລັງອ່ານ PDF ສະແກນ (${pdfPrepared.images.length} ໜ້າ)...`;
+            }
+            pageInfoMsg = ` (${pdfPrepared.images.length} ໜ້າ)`;
+            parts = [{ text: promptText }];
+            pdfPrepared.images.forEach(imgB64 => {
+              parts.push({ inline_data: { mime_type: 'image/jpeg', data: imgB64 } });
+            });
+          } else {
+            parts = [
+              { text: promptText },
+              { inline_data: { mime_type: 'application/pdf', data: base64Data } }
+            ];
+          }
+        } else {
+          const smallImgBase64 = await compressImageForAI(currentAttachment.fileData);
+          parts = [
+            { text: promptText },
+            { inline_data: { mime_type: 'image/jpeg', data: smallImgBase64 } }
+          ];
+        }
+
+        const payload = {
+          contents: [{ parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.1,
+            maxOutputTokens: 800
+          }
+        };
+
+        // ໃຊ້ Model ທີ່ອ່ານພາສາລາວ ແລະ OCR ຮູບພາບໄດ້ແມ່ນຍຳ ແລະ ໄວ
+        const models = [
+          'gemini-2.5-flash',
+          'gemini-flash-latest',
+          'gemini-flash-lite-latest'
+        ];
+
+        let rawText = '';
+        let lastErr = null;
+
+        if (cfg.geminiKey) {
+          for (let i = 0; i < models.length; i++) {
+            try {
+              const timeoutMs = parts.length > 2 ? 25000 : 18000;
+              const resData = await callGeminiModel(models[i], cfg.geminiKey, payload, timeoutMs);
+              rawText = resData.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (rawText) break;
+            } catch (err) {
+              lastErr = err;
+            }
+          }
+        }
+
+        // ຖ້າ Gemini ຕິດຂັດ ແລະ ມີ Groq Key + ຂໍ້ຄວາມ PDF ໃຫ້ໃຊ້ Groq ທັນທີ
+        if (!rawText && cfg.groqKey && extractedText) {
+          rawText = await callGroqFallback(cfg.groqKey, promptText, extractedText);
+        }
+
+        if (!rawText) {
+          throw lastErr || new Error('ບໍ່ສາມາດອ່ານເອກະສານໄດ້ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ');
+        }
+
+        const cleanJson = rawText
+          .replace(/^```json\s*/i, '')
+          .replace(/```\s*$/, '')
+          .trim();
+        const parsed = JSON.parse(cleanJson);
+        applyParsedDocData(parsed);
+
+        showToast(`AI ອ່ານເອກະສານ${pageInfoMsg} ແລະ ຕື່ມຂໍ້ມູນສຳເລັດ!`, 'success');
+      } catch (err) {
+        showToast('ບໍ່ສາມາດອ່ານເອກະສານໄດ້: ' + err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✨ ໃຫ້ AI ອ່ານເອກະສານ & ຕື່ມຟອມອັດຕະໂນມັດ';
+        }
+      }
+    }
+
+    function resetForm() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('docForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('docType').value = current === 'out' ? 'out' : 'in';
+      document.getElementById('letterDate').value = today;
+      document.getElementById('actionDate').value = today;
+      document.getElementById('orgType').value = 'province';
+
+      clearAttachment();
+      updateOrgField();
+      refreshNo();
+    }
+
+    document.getElementById('docForm').addEventListener('submit', async e => {
+      e.preventDefault();
+
+      const type = document.getElementById('docType').value;
+      const editId = document.getElementById('editId').value;
+      const orgType = type === 'out' ? document.getElementById('orgType').value : '';
+      const districtCode = (type === 'out' && orgType === 'district')
+        ? (document.getElementById('districtCode')?.value || 'ສກມ.ຊຍ')
+        : '';
+      const division = type === 'out' ? document.getElementById('division').value.trim() : '';
+
+      if (type === 'out' && !division) {
+        showToast(orgType === 'province' ? 'ກະລຸນາເລືອກຂະແໜງ' : 'ກະລຸນາເລືອກໜ່ວຍງານ', 'warning');
+        return;
+      }
+
+      const existing = editId ? docs.find(d => d.id === editId) : null;
+      const docYear = getSelectedFormYear();
+      const isSameGroup = existing &&
+        Number(existing.year) === docYear &&
+        (existing.orgType || '') === orgType &&
+        (existing.districtCode || '') === districtCode;
+      const seq = isSameGroup && existing.seq
+        ? Number(existing.seq)
+        : getNextSeq(type, docYear, orgType, districtCode);
+      const regNo = formatRegNo(type, seq, docYear, orgType, districtCode);
+      const letterNo = type === 'out' ? regNo : val('letterNo');
+      const newId = String(Date.now()) + Math.random().toString(16).slice(2);
+      const docId = editId || newId;
+
+      let finalFileUrl = currentAttachment ? currentAttachment.fileData : '';
+      const finalFileName = currentAttachment ? currentAttachment.fileName : '';
+      const finalFileType = currentAttachment ? currentAttachment.fileType : '';
+
+      // ອັບໂຫຼດໄຟລ໌ຂຶ້ນ Supabase Storage ຖ້າເຊື່ອມຕໍ່ Cloud ແລ້ວ
+      if (supabaseClient && currentAttachment && currentAttachment.rawFile) {
+        const cleanName = currentAttachment.fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filePath = `${type}/${docYear}/${docId}_${cleanName}`;
+        const { error: uploadErr } = await supabaseClient.storage
+          .from('doc-files')
+          .upload(filePath, currentAttachment.rawFile, { upsert: true });
+
+        if (uploadErr) {
+          showToast('ອັບໂຫຼດໄຟລ໌ຂຶ້ນ Cloud ບໍ່ສຳເລັດ: ' + uploadErr.message, 'error');
+          return;
+        }
+        const { data: pubData } = supabaseClient.storage.from('doc-files').getPublicUrl(filePath);
+        finalFileUrl = pubData.publicUrl;
+      }
+
+      const docData = {
+        id: docId,
+        type,
+        year: docYear,
+        seq,
+        regNo,
+        letterNo,
+        letterDate: val('letterDate'),
+        actionDate: val('actionDate'),
+        party: val('party'),
+        subject: val('subject'),
+        orgType,
+        districtCode,
+        division,
+        owner: val('owner'),
+        status: val('status'),
+        method: val('method'),
+        note: val('note'),
+        fileName: finalFileName,
+        fileType: finalFileType,
+        fileData: finalFileUrl,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (supabaseClient) {
+        const { error: dbErr } = await supabaseClient.from('documents').upsert({
+          id: docData.id,
+          type: docData.type,
+          year: docData.year,
+          seq: docData.seq,
+          reg_no: docData.regNo,
+          letter_no: docData.letterNo,
+          letter_date: docData.letterDate,
+          action_date: docData.actionDate,
+          party: docData.party,
+          subject: docData.subject,
+          org_type: docData.orgType,
+          division: docData.division,
+          owner: docData.owner,
+          status: docData.status,
+          method: docData.method,
+          note: docData.note,
+          file_name: docData.fileName,
+          file_type: docData.fileType,
+          file_url: docData.fileData,
+          updated_at: docData.updatedAt
+        });
+
+        if (dbErr) {
+          showToast('ບັນທຶກລົງ Supabase ບໍ່ສຳເລັດ: ' + dbErr.message, 'error');
+          return;
+        }
+      }
+
+      if (existing) {
+        docs = docs.map(item => (item.id === editId ? docData : item));
+      } else {
+        docs.push(docData);
+      }
+
+      saveDocs();
+      resetForm();
+      render();
+      showToast(existing ? 'ແກ້ໄຂເອກະສານສຳເລັດ' : 'ບັນທຶກສຳເລັດ: ' + regNo, 'success');
+    });
+
+    function val(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function populateYearFilter() {
+      const yearSelect = document.getElementById('filterYear');
+      if (!yearSelect) return;
+
+      const selected = yearSelect.value;
+      const yearsSet = new Set([yearNow()]);
+      docs.forEach(d => {
+        if (d.year) yearsSet.add(Number(d.year));
+      });
+
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+      yearSelect.innerHTML =
+        '<option value="">ທຸກໆປີ</option>' +
+        sortedYears.map(y => `<option value="${y}">ປີ ${y}</option>`).join('');
+
+      if (selected && yearsSet.has(Number(selected))) {
+        yearSelect.value = selected;
+      }
+    }
+
+    function render() {
+      updateStats();
+      populateYearFilter();
+
+      const query = (document.getElementById('search').value || '').toLowerCase();
+      const selectedYear = document.getElementById('filterYear')?.value || '';
+      const selectedStatus = document.getElementById('filterStatus')?.value || '';
+
+      const filtered = docs.filter(d => {
+        const matchesTab = current === 'list' || d.type === current;
+        const matchesYear = !selectedYear || String(d.year) === String(selectedYear);
+        const matchesStatus = !selectedStatus || d.status === selectedStatus;
+        const searchableText = [
+          d.regNo,
+          d.letterNo,
+          d.party,
+          d.division,
+          d.subject,
+          d.owner,
+          d.status,
+          d.note
+        ].join(' ').toLowerCase();
+
+        return matchesTab && matchesYear && matchesStatus && searchableText.includes(query);
+      });
+
+      filtered.sort((a, b) => b.year - a.year || b.seq - a.seq);
+
+      const isOutTab = current === 'out';
+      const firstColHeader = document.getElementById('colFirstHeader');
+      if (firstColHeader) {
+        firstColHeader.textContent = isOutTab ? 'ລ/ດ' : 'ເລກທີ';
+      }
+
+      const actionDateHeader = document.getElementById('colActionDateHeader');
+      if (actionDateHeader) {
+        actionDateHeader.textContent = isOutTab ? 'ວັນທີສົ່ງ' : current === 'in' ? 'ວັນທີຮັບ' : 'ວັນທີຮັບ/ສົ່ງ';
+      }
+
+      const letterDateHeader = document.getElementById('colLetterDateHeader');
+      if (letterDateHeader) {
+        letterDateHeader.classList.toggle('hidden', isOutTab);
+      }
+
+      const rowsHtml = filtered.map((d, idx) => {
+        const typeLabel = d.type === 'in' ? 'ຂາເຂົ້າ' : 'ຂາອອກ';
+        const fileBtn = d.fileData
+          ? `<button class="smallbtn" onclick="viewFile('${d.id}')">📄 ເບິ່ງໄຟລ໌</button>`
+          : '<span style="color:#94a3b8; font-size:12px;">ບໍ່ມີ</span>';
+
+        const firstCellHtml = isOutTab
+          ? `<td><b>${idx + 1}</b></td>`
+          : `<td>
+              <span class="badge">${esc(typeLabel)}</span><br>
+              <b>${esc(d.regNo)}</b>
+            </td>`;
+
+        const letterNoHtml = d.type === 'out'
+          ? `<b>${esc(d.letterNo || d.regNo || '')}</b>`
+          : esc(d.letterNo || '');
+
+        const letterDateCellHtml = isOutTab
+          ? ''
+          : `<td style="white-space:nowrap;">${esc(formatDateDMY(d.letterDate))}</td>`;
+
+        const st = d.status || 'ລໍຖ້າດຳເນີນການ';
+        const stClass = st === 'ສຳເລັດແລ້ວ'
+          ? 'st-done'
+          : st === 'ກຳລັງດຳເນີນການ'
+            ? 'st-doing'
+            : st === 'ສົ່ງຕໍ່ພາກສ່ວນອື່ນ'
+              ? 'st-forward'
+              : 'st-wait';
+
+        const statusOptions = [
+          'ລໍຖ້າດຳເນີນການ',
+          'ກຳລັງດຳເນີນການ',
+          'ສຳເລັດແລ້ວ',
+          'ສົ່ງຕໍ່ພາກສ່ວນອື່ນ'
+        ].map(opt => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${opt}</option>`).join('');
+
+        return `
+          <tr>
+            ${firstCellHtml}
+            <td style="white-space:nowrap;">${esc(formatDateDMY(d.actionDate))}</td>
+            <td>${letterNoHtml}</td>
+            ${letterDateCellHtml}
+            <td>${esc(d.party || '')}</td>
+            <td>${esc(d.division || '—')}</td>
+            <td>${esc(d.subject || '')}</td>
+            <td>${fileBtn}</td>
+            <td>
+              <select class="status-select ${stClass}" onchange="quickChangeStatus('${d.id}', this.value)">
+                ${statusOptions}
+              </select>
+            </td>
+            <td class="editactions">
+              <button type="button" class="smallbtn action-drop-btn" onclick="toggleActionMenu(event, '${d.id}')">
+                ⚙️ ຈັດການ ▾
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('rows').innerHTML = rowsHtml;
+      document.getElementById('resultCount').textContent = 'ພົບ ' + filtered.length + ' ລາຍການ';
+    }
+
+    async function quickChangeStatus(id, newStatus) {
+      const idx = docs.findIndex(item => item.id === id);
+      if (idx === -1) return;
+
+      const updatedAt = new Date().toISOString();
+      docs[idx] = { ...docs[idx], status: newStatus, updatedAt };
+      saveDocs();
+      render();
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from('documents')
+          .update({ status: newStatus, updated_at: updatedAt })
+          .eq('id', id);
+
+        if (error) {
+          showToast('ອັບເດດສະຖານະເທິງ Cloud ບໍ່ສຳເລັດ: ' + error.message, 'error');
+          return;
+        }
+      }
+
+      showToast(`ປ່ຽນສະຖານະເປັນ "${newStatus}" ສຳເລັດ`, 'success');
+    }
+
+    let activeMenuDocId = null;
+
+    function toggleActionMenu(e, id) {
+      e.stopPropagation();
+      const menu = document.getElementById('rowActionMenu');
+      if (!menu) return;
+
+      if (!menu.classList.contains('hidden') && activeMenuDocId === id) {
+        closeActionMenu();
+        return;
+      }
+
+      const docItem = docs.find(item => item.id === id);
+      const isDone = docItem && docItem.status === 'ສຳເລັດແລ້ວ';
+
+      activeMenuDocId = id;
+      menu.innerHTML = `
+        ${!isDone ? `
+        <button type="button" style="color:#16803c; font-weight:600;" onclick="closeActionMenu(); quickChangeStatus('${id}', 'ສຳເລັດແລ້ວ')">
+          <span>✅</span> <span>ໝາຍວ່າສຳເລັດແລ້ວ</span>
+        </button>` : ''}
+        <button type="button" onclick="closeActionMenu(); printSlip('${id}')">
+          <span>🖨</span> <span>ພິມໃບຕິດຕາມ</span>
+        </button>
+        <button type="button" onclick="closeActionMenu(); editDoc('${id}')">
+          <span>✏️</span> <span>ແກ້ໄຂຂໍ້ມູນ</span>
+        </button>
+        <button type="button" class="danger" onclick="closeActionMenu(); deleteDoc('${id}')">
+          <span>🗑️</span> <span>ລົບເອກະສານ</span>
+        </button>
+      `;
+
+      menu.classList.remove('hidden');
+
+      const rect = e.currentTarget.getBoundingClientRect();
+      const menuWidth = menu.offsetWidth || 175;
+      const menuHeight = menu.offsetHeight || 130;
+
+      let left = rect.right - menuWidth;
+      if (left < 10) left = 10;
+
+      let top = rect.bottom + 4;
+      if (top + menuHeight > window.innerHeight - 10) {
+        top = rect.top - menuHeight - 4;
+      }
+
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+    }
+
+    function closeActionMenu() {
+      const menu = document.getElementById('rowActionMenu');
+      if (menu) menu.classList.add('hidden');
+      activeMenuDocId = null;
+    }
+
+    document.addEventListener('click', closeActionMenu);
+    window.addEventListener('scroll', closeActionMenu, true);
+
+    function viewFile(id) {
+      const d = docs.find(item => item.id === id);
+      if (!d || !d.fileData) return;
+
+      document.getElementById('modalFileTitle').textContent = d.fileName || 'ໄຟລ໌ເອກະສານ';
+      const dlBtn = document.getElementById('modalDownloadBtn');
+      dlBtn.href = d.fileData;
+      dlBtn.download = d.fileName || 'document';
+
+      const body = document.getElementById('modalFileBody');
+      if ((d.fileType || '').includes('pdf')) {
+        body.innerHTML = `<iframe src="${d.fileData}"></iframe>`;
+      } else {
+        body.innerHTML = `<img src="${d.fileData}" alt="${esc(d.fileName)}">`;
+      }
+
+      document.getElementById('fileModal').classList.remove('hidden');
+    }
+
+    function closeFileModal() {
+      document.getElementById('fileModal').classList.add('hidden');
+      document.getElementById('modalFileBody').innerHTML = '';
+    }
+
+    function printSlip(id) {
+      const d = docs.find(item => item.id === id);
+      if (!d) return;
+
+      const isOut = d.type === 'out';
+      const titleText = isOut ? 'ໃບຕິດຕາມເອກະສານຂາອອກ' : 'ໃບຕິດຕາມເອກະສານຂາເຂົ້າ';
+      const dateLabel = isOut ? 'ວັນທີສົ່ງໜັງສື' : 'ວັນທີຮັບໜັງສື';
+      const partyLabel = isOut ? 'ພາກສ່ວນຜູ້ຮັບ' : 'ພາກສ່ວນທີ່ສົ່ງມາ';
+      const distObj = DISTRICTS_LIST.find(item => item.code === d.districtCode);
+      const orgLabel = d.orgType === 'district'
+        ? `ຫ້ອງການສຶກສາທິການ ແລະ ກິລາ ${distObj ? distObj.name : 'ເມືອງ'}`
+        : 'ພະແນກສຶກສາທິການ ແລະ ກິລາແຂວງ';
+
+      const slipHtml = `
+        <div class="slip-sheet">
+          <div class="slip-nat">
+            ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ<br>
+            ສັນຕິພາບ ເອກະລາດ ປະຊາທິປະໄຕ ເອກະພາບ ວັດທະນາຖາວອນ
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <div><strong>${esc(orgLabel)}</strong></div>
+            <div>ເລກທີທະບຽນ: <strong>${esc(d.regNo)}</strong></div>
+          </div>
+          <div class="slip-title">${titleText}</div>
+
+          <table class="slip-table">
+            <tr>
+              <th>${isOut ? 'ລົງວັນທີໜັງສື' : 'ເລກທີໜັງສືຕົ້ນສະບັບ'}</th>
+              <td>${isOut ? esc(formatDateDMY(d.letterDate)) : `${esc(d.letterNo || '—')} (ລົງວັນທີ: ${esc(formatDateDMY(d.letterDate))})`}</td>
+            </tr>
+            <tr>
+              <th>${dateLabel}</th>
+              <td>${esc(formatDateDMY(d.actionDate))}</td>
+            </tr>
+            <tr>
+              <th>${partyLabel}</th>
+              <td>${esc(d.party || '—')}</td>
+            </tr>
+            ${isOut ? `
+            <tr>
+              <th>ຂະແໜງ / ໜ່ວຍງານ</th>
+              <td>${esc(d.division || '—')}</td>
+            </tr>` : ''}
+            <tr>
+              <th>ຫົວຂໍ້ເອກະສານ</th>
+              <td><strong>${esc(d.subject || '—')}</strong></td>
+            </tr>
+            <tr>
+              <th>ຜູ້ຮັບຜິດຊອບ / ວິທີສົ່ງ</th>
+              <td>${esc(d.owner || '—')} | ${esc(d.method || '—')}</td>
+            </tr>
+            <tr>
+              <th>ສະຖານະປັດຈຸບັນ</th>
+              <td>${esc(d.status || '—')}</td>
+            </tr>
+            <tr>
+              <th>ໝາຍເຫດ</th>
+              <td>${esc(d.note || '—')}</td>
+            </tr>
+          </table>
+
+          <table class="slip-table">
+            <tr>
+              <th style="width:50%; text-align:center;">ຄຳເຫັນຊີ້ນຳຂອງຫົວໜ້າພະແນກ / ຫ້ອງການ</th>
+              <th style="width:50%; text-align:center;">ຄຳເຫັນຂອງຫົວໜ້າຂະແໜງ / ໜ່ວຍງານ</th>
+            </tr>
+            <tr>
+              <td style="height:110px;"></td>
+              <td style="height:110px;"></td>
+            </tr>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; margin-top:24px; padding:0 20px;">
+            <div style="text-align:center;">
+              <strong>ຜູ້ບັນທຶກທະບຽນ</strong><br><br><br>
+              (........................................)
+            </div>
+            <div style="text-align:center;">
+              <strong>ຜູ້ຮັບເອກະສານຕົວຈິງ</strong><br><br><br>
+              (........................................)
+            </div>
+          </div>
+        </div>
+      `;
+
+      const area = document.getElementById('slipPrintArea');
+      area.innerHTML = slipHtml;
+      document.body.classList.add('printing-slip');
+
+      const cleanup = () => {
+        document.body.classList.remove('printing-slip');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+    }
+
+    function isPendingStatus(status) {
+      return status === 'ລໍຖ້າດຳເນີນການ' || status === 'ກຳລັງດຳເນີນການ';
+    }
+
+    function updateStats() {
+      const inTotal = docs.filter(d => d.type === 'in').length;
+      const outTotal = docs.filter(d => d.type === 'out').length;
+      const pendingList = docs.filter(d => isPendingStatus(d.status));
+
+      document.getElementById('inCount').textContent = inTotal;
+      document.getElementById('outCount').textContent = outTotal;
+      document.getElementById('pendingCount').textContent = pendingList.length;
+      document.getElementById('allCount').textContent = docs.length;
+
+      // ກວດສອບເອກະສານຄ້າງເກີນ 3 ວັນ
+      const nowMs = Date.now();
+      const overdueCount = pendingList.filter(d => {
+        if (!d.actionDate) return false;
+        const diffDays = (nowMs - new Date(d.actionDate).getTime()) / (1000 * 60 * 60 * 24);
+        return diffDays > 3;
+      }).length;
+
+      const alertBox = document.getElementById('pendingAlert');
+      const alertText = document.getElementById('pendingAlertText');
+      if (pendingList.length > 0) {
+        alertBox.classList.remove('hidden');
+        alertText.innerHTML = `⚠️ <strong>ແຈ້ງເຕືອນ:</strong> ມີເອກະສານຄ້າງດຳເນີນການທັງໝົດ <strong>${pendingList.length}</strong> ສະບັບ` +
+          (overdueCount > 0 ? ` (ໃນນັ້ນຄ້າງເກີນ 3 ວັນ ຈຳນວນ <strong style="color:#b91c1c;">${overdueCount}</strong> ສະບັບ)` : '');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function filterPendingDocs() {
+      showTab('list');
+      document.getElementById('filterStatus').value = 'ລໍຖ້າດຳເນີນການ';
+      render();
+    }
+
+    function populateReportYears() {
+      const sel = document.getElementById('reportYear');
+      if (!sel) return;
+      const years = new Set([yearNow()]);
+      docs.forEach(d => { if (d.year) years.add(Number(d.year)); });
+      const sorted = Array.from(years).sort((a, b) => b - a);
+      sel.innerHTML = sorted.map(y => `<option value="${y}">ປີ ${y}</option>`).join('');
+    }
+
+    function renderReport() {
+      const year = document.getElementById('reportYear')?.value || String(yearNow());
+      const month = document.getElementById('reportMonth')?.value || '';
+
+      const list = docs.filter(d => {
+        const matchYear = String(d.year) === String(year);
+        const docMonth = (d.actionDate || '').slice(5, 7);
+        const matchMonth = !month || docMonth === month;
+        return matchYear && matchMonth;
+      });
+
+      const inCount = list.filter(d => d.type === 'in').length;
+      const outCount = list.filter(d => d.type === 'out').length;
+      const doneCount = list.filter(d => d.status === 'ສຳເລັດແລ້ວ').length;
+      const pendCount = list.filter(d => isPendingStatus(d.status)).length;
+
+      const periodLabel = month ? `ປະຈຳເດືອນ ${month}/${year}` : `ປະຈຳປີ ${year}`;
+
+      // ສະຫຼຸບຕາມສະຖານະ
+      const statuses = ['ລໍຖ້າດຳເນີນການ', 'ກຳລັງດຳເນີນການ', 'ສຳເລັດແລ້ວ', 'ສົ່ງຕໍ່ພາກສ່ວນອື່ນ'];
+      const statusRows = statuses.map(st => {
+        const c = list.filter(d => d.status === st).length;
+        const pct = list.length ? ((c / list.length) * 100).toFixed(1) : '0.0';
+        return `<tr><td>${esc(st)}</td><td><strong>${c}</strong></td><td>${pct}%</td></tr>`;
+      }).join('');
+
+      // ສະຫຼຸບຂາອອກຕາມຂະແໜງ / ໜ່ວຍງານ
+      const divCounts = {};
+      list.filter(d => d.type === 'out').forEach(d => {
+        const k = d.division || 'ບໍ່ໄດ້ລະບຸ';
+        divCounts[k] = (divCounts[k] || 0) + 1;
+      });
+      const divRows = Object.entries(divCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${v}</strong> ສະບັບ</td></tr>`)
+        .join('') || '<tr><td colspan="2" style="color:#64748b;">ບໍ່ມີຂໍ້ມູນເອກະສານຂາອອກໃນຊ່ວງນີ້</td></tr>';
+
+      document.getElementById('reportContent').innerHTML = `
+        <h3 style="margin:8px 0;">ບົດສະຫຼຸບການຈໍລະຈອນເອກະສານ ${periodLabel}</h3>
+        <div class="report-grid">
+          <div class="report-card"><small>📥 ເອກະສານຂາເຂົ້າ</small><strong>${inCount}</strong></div>
+          <div class="report-card"><small>📤 ເອກະສານຂາອອກ</small><strong>${outCount}</strong></div>
+          <div class="report-card"><small>✅ ສຳເລັດແລ້ວ</small><strong style="color:#16803c;">${doneCount}</strong></div>
+          <div class="report-card"><small>⏳ ຄ້າງດຳເນີນການ</small><strong style="color:#b45309;">${pendCount}</strong></div>
+        </div>
+
+        <h4>1. ສະຫຼຸບຕາມສະຖານະການດຳເນີນການ (ລວມ ${list.length} ສະບັບ)</h4>
+        <div class="tablewrap" style="margin-bottom:16px;">
+          <table>
+            <thead><tr><th>ສະຖານະ</th><th>ຈຳນວນ</th><th>ອັດຕາສ່ວນ</th></tr></thead>
+            <tbody>${statusRows}</tbody>
+          </table>
+        </div>
+
+        <h4>2. ສະຫຼຸບເອກະສານຂາອອກ ແຍກຕາມຂະແໜງ / ໜ່ວຍງານ</h4>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>ຂະແໜງ / ໜ່ວຍງານ</th><th>ຈຳນວນເອກະສານ</th></tr></thead>
+            <tbody>${divRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function esc(str) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      };
+      return String(str ?? '').replace(/[&<>"']/g, ch => map[ch]);
+    }
+
+    function formatDateDMY(dateStr) {
+      if (!dateStr) return '—';
+      const parts = String(dateStr).split('-');
+      if (parts.length === 3 && parts[0].length === 4) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return dateStr;
+    }
+
+    function editDoc(id) {
+      const d = docs.find(item => item.id === id);
+      if (!d) return;
+
+      showTab(d.type);
+      document.getElementById('editId').value = d.id;
+      document.getElementById('regNo').value = d.regNo;
+
+      const fields = [
+        'letterNo',
+        'letterDate',
+        'actionDate',
+        'party',
+        'subject',
+        'owner',
+        'status',
+        'method',
+        'note'
+      ];
+      fields.forEach(key => {
+        document.getElementById(key).value = d[key] || '';
+      });
+
+      if (d.type === 'out') {
+        document.getElementById('orgType').value = d.orgType || 'province';
+        updateOrgField();
+        if (d.orgType === 'district' && d.districtCode) {
+          document.getElementById('districtCode').value = d.districtCode;
+          refreshNo();
+        }
+        const divSelect = document.getElementById('division');
+        if (d.division && ![...divSelect.options].some(o => o.value === d.division)) {
+          const opt = document.createElement('option');
+          opt.value = d.division;
+          opt.textContent = d.division;
+          divSelect.appendChild(opt);
+        }
+        divSelect.value = d.division || '';
+      }
+
+      if (d.fileData) {
+        currentAttachment = {
+          fileName: d.fileName,
+          fileType: d.fileType,
+          fileData: d.fileData
+        };
+      } else {
+        currentAttachment = null;
+      }
+      renderFilePreviewInfo();
+
+      document.getElementById('formTitle').textContent = 'ແກ້ໄຂເອກະສານ ' + d.regNo;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deleteDoc(id) {
+      const d = docs.find(item => item.id === id);
+      if (!d) return;
+
+      const ok = await askConfirm(
+        'ຢືນຢັນການລົບເອກະສານ',
+        `ຕ້ອງການລົບເອກະສານເລກທີ ${d.regNo} ແທ້ບໍ?`,
+        true
+      );
+      if (!ok) return;
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('documents').delete().eq('id', id);
+        if (error) {
+          showToast('ລົບຂໍ້ມູນເທິງ Cloud ບໍ່ສຳເລັດ: ' + error.message, 'error');
+          return;
+        }
+      }
+      docs = docs.filter(item => item.id !== id);
+      saveDocs();
+      render();
+      refreshNo();
+      showToast('ລົບເອກະສານ ' + d.regNo + ' ແລ້ວ', 'success');
+    }
+
+    function exportCSV() {
+      const list = docs.filter(d => current === 'list' || d.type === current);
+      const headers = [
+        'ປະເພດ',
+        'ເລກທີທະບຽນ',
+        'ເລກທີໜັງສື',
+        'ວັນທີໜັງສື',
+        'ວັນທີຮັບ/ສົ່ງ',
+        'ພາກສ່ວນ',
+        'ຂະແໜງ/ໜ່ວຍງານ',
+        'ຫົວຂໍ້',
+        'ຜູ້ຮັບຜິດຊອບ',
+        'ສະຖານະ',
+        'ໝາຍເຫດ'
+      ];
+
+      const rows = list.map(d => [
+        d.type === 'in' ? 'ຂາເຂົ້າ' : 'ຂາອອກ',
+        d.regNo,
+        d.letterNo,
+        formatDateDMY(d.letterDate),
+        formatDateDMY(d.actionDate),
+        d.party,
+        d.division,
+        d.subject,
+        d.owner,
+        d.status,
+        d.note
+      ]);
+
+      const lines = [headers, ...rows].map(row =>
+        row.map(cell => '"' + String(cell ?? '').replace(/"/g, '""') + '"').join(',')
+      );
+
+      const csv = '\uFEFF' + lines.join('\r\n');
+      download(csv, 'documents_' + current + '.csv', 'text/csv;charset=utf-8');
+    }
+
+    function exportBackup() {
+      const payload = {
+        app: 'Document Registry',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        docs
+      };
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const json = JSON.stringify(payload, null, 2);
+
+      download(json, 'document_backup_' + dateStr + '.json', 'application/json');
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const arr = Array.isArray(data) ? data : data.docs;
+          if (!Array.isArray(arr)) throw new Error('Invalid format');
+
+          const ok = await askConfirm(
+            'ກູ້ຄືນຂໍ້ມູນສຳຮອງ',
+            'ການກູ້ຄືນຈະແທນທັບຂໍ້ມູນປັດຈຸບັນໃນເຄື່ອງນີ້. ຢືນຢັນດຳເນີນການບໍ?'
+          );
+          if (ok) {
+            docs = arr;
+            saveDocs();
+            render();
+            resetForm();
+            showToast('ກູ້ຄືນຂໍ້ມູນສຳເລັດ (' + docs.length + ' ລາຍການ)', 'success');
+          }
+        } catch (err) {
+          showToast('ໄຟລ໌ JSON ບໍ່ຖືກຕ້ອງ', 'error');
+        }
+        e.target.value = '';
+      };
+
+      reader.readAsText(file);
+    }
+
+    async function clearAll() {
+      const ok = await askConfirm(
+        'ລົບຂໍ້ມູນທັງໝົດ',
+        'ຂໍ້ມູນເອກະສານທັງໝົດໃນ Browser ນີ້ຈະຖືກລົບອອກ. ຢືນຢັນດຳເນີນການບໍ?',
+        true
+      );
+      if (ok) {
+        docs = [];
+        saveDocs();
+        render();
+        resetForm();
+        showToast('ລົບຂໍ້ມູນທັງໝົດສຳເລັດ', 'success');
+      }
+    }
+
+    function download(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = filename;
+      link.click();
+
+      URL.revokeObjectURL(url);
+    }
+
+    initSupabase();
+    resetForm();
+    showTab('in');
+    render();
+    syncFromSupabase(false);
+  </script>
+</body>
+</html>
